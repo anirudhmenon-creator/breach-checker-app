@@ -1,16 +1,68 @@
-# React + Vite
+ Breach Checker – Data Breach and Credential Exposure Detection System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Project Overview
 
-Currently, two official plugins are available:
+Breach Checker is a full-stack cybersecurity application designed to help users identify potential data breaches and credential exposure. The project aims to improve cybersecurity awareness and help users protect their digital identities.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Key Features
 
-## React Compiler
+- Data breach and credential exposure checking
+- Web-based user interface
+- Integrated frontend and backend architecture
+- Automated dependency installation
+- Windows-based application launcher
+- Modular and maintainable project structure
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Technologies Used
 
-## Expanding the ESLint configuration
+Frontend
+- JavaScript
+- HTML
+- CSS
+- Vite
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Backend
+- Python
+
+Development Tools
+- Node.js
+- npm
+- pip
+- Git and GitHub
+- Windows Batch Scripting
+
+ Project Structure
+
+- `backend/` – Backend application and Python dependencies
+- `frontend/` – User interface and frontend configuration
+- `installer/` – Automated installation scripts
+- `start.bat` – Application launcher
+- `requirements.txt` – Python dependency list inside the backend folder
+
+Installation and Setup
+
+Prerequisites
+
+- Python
+- Node.js
+- npm
+
+Steps
+
+1. Download or clone the repository.
+2. Open the installer folder.
+3. Run `check_prereqs.bat`.
+4. Run `install_backend.bat`.
+5. Run `install_frontend.bat`.
+6. Return to the main project folder and run `start.bat`.
+
+Project Objectives
+
+- Improve awareness of data breaches and digital security.
+- Help users identify potential credential exposure.
+- Provide an accessible cybersecurity application.
+- Demonstrate full-stack application development and cybersecurity concepts.
+
+Disclaimer
+
+This project is intended for educational purposes and authorized cybersecurity awareness activities only.
