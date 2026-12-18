@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import ResultForm from './components/ResultForm';
 import './hacker.css';
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000/check';
+const API_BASE = (import.meta.env.VITE_API_BASE || 'http://localhost:8000/check').replace(/\/+$/, '');
 
 export default function App() {
   const [results, setResults] = useState(null);
@@ -13,8 +13,12 @@ export default function App() {
     setLoading(true);
     setResults(null);
     try {
-      const url = `${API_BASE}/${type}?value=${encodeURIComponent(value.trim())}`;
-      const res = await fetch(url);
+      const url = `${API_BASE}/${type}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value: value.trim() }),
+      });
       const data = await res.json();
       setResults({ type, data });
     } catch (e) {
@@ -49,6 +53,8 @@ function IdentifierBox({ label, type, runCheck }) {
     <div className="identifier-box">
       <label className="input-label">{label}</label>
       <input
+        type={type === 'password' ? 'password' : 'text'}
+        autoComplete="off"
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder={`Enter ${label.toLowerCase()}`}

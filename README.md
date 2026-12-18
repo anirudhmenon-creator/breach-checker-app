@@ -109,7 +109,7 @@ On Windows, you can also use the helper batch scripts in `installer/` (`check_pr
 - **No Sensitive Breach Dataset Included**: The `BreachCompilation` dataset is intentionally excluded from this repository for security, privacy, and legal reasons. Without a local dataset placed at `backend/app/data/BreachCompilation/query.sh` (ignored by Git), `/check/email` and the local breach portion of `/check/mobile` return a clean notice that the local dataset is not configured.
 - **RapidAPI Key Required for Mobile Circle Lookup**: Indian telecom circle/operator lookup requires setting the `RAPIDAPI_KEY` environment variable for `mobileinfo.p.rapidapi.com`. Without it, `phonenumbers` country and carrier lookup still functions normally.
 - **Username OSINT Heuristics**: Profile checks rely on direct HTTP `GET` status codes; some platforms (such as Instagram, LinkedIn, or X) may rate-limit or return non-200/404 status codes depending on network/bot-protection rules.
-- **CORS**: `backend/app/main.py` currently allows all origins (`*`) for local development; tighten `allow_origins` before deploying to production.
+- **CORS & Privacy**: `backend/app/main.py` restricts CORS via the `ALLOWED_ORIGINS` environment variable (defaulting to `http://localhost:5173,http://127.0.0.1:5173`). All `/check/*` endpoints use `POST` JSON bodies and avoid logging or storing user inputs.
 
 ## Attribution & License
 

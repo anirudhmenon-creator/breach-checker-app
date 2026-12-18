@@ -1,16 +1,24 @@
 import os
 import shutil
 import subprocess
-from fastapi import APIRouter, Query
+from fastapi import APIRouter
+from pydantic import BaseModel
 
 router = APIRouter()
 
-@router.get("/email")
-def check_email(value: str = Query(...)):
+
+class CheckRequest(BaseModel):
+    value: str
+
+
+@router.post("/email")
+def check_email(payload: CheckRequest):
     """
     Queries local BreachCompilation via query.sh for email breaches.
     Expected output lines: "email:leaked_info"
+    Inputs are never logged or stored.
     """
+    value = payload.value.strip()
 
     # Correct path from app/routes/email.py to query.sh
     script_path = os.path.abspath(
@@ -25,9 +33,9 @@ def check_email(value: str = Query(...)):
 
     if not os.path.isfile(script_path):
         return {
-            "email": value,
             "breaches": breaches,
-            "error": "Local BreachCompilation dataset is not configured."
+            "unavailable": "Email breach lookup is unavailable in this public demo because the local BreachCompilation dataset is excluded for privacy and security.",
+            "error": None
         }
 
     try:
@@ -48,7 +56,7 @@ def check_email(value: str = Query(...)):
         error = str(e)
 
     return {
-        "email": value,
         "breaches": breaches,
+        "unavailable": None,
         "error": error
     }

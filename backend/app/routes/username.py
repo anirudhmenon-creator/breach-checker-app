@@ -1,5 +1,6 @@
 import requests
-from fastapi import APIRouter, Query
+from fastapi import APIRouter
+from pydantic import BaseModel
 
 router = APIRouter()
 
@@ -11,18 +12,26 @@ SITES = {
     "LinkedIn": "https://www.linkedin.com/in/{user}",
 }
 
-@router.get("/username")
-def check_username(value: str = Query(...)):
+
+class CheckRequest(BaseModel):
+    value: str
+
+
+@router.post("/username")
+def check_username(payload: CheckRequest):
     """
-    Lightweight OSINT presence check via HTTP HEAD/GET status.
+    Lightweight OSINT presence check via HTTP GET status.
+    Inputs are never logged or stored.
     """
+    value = payload.value.strip()
     results = {}
+    headers = {"User-Agent": "BreachCheckerDemo/1.0"}
     for site, url_template in SITES.items():
         url = url_template.format(user=value)
         status = "unknown"
         profile = None
         try:
-            resp = requests.get(url, timeout=8)
+            resp = requests.get(url, headers=headers, timeout=8)
             # Heuristic: 200 generally means profile exists; 404 not found; others unknown
             if resp.status_code == 200:
                 status = "found"
@@ -34,4 +43,4 @@ def check_username(value: str = Query(...)):
         except Exception:
             status = "error"
         results[site] = {"status": status, "profile": profile}
-    return {"username": value, "results": results}
+    return {"results": results}

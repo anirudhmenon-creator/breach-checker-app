@@ -25,6 +25,8 @@ function ResultForm({ results }) {
                 </li>
               ))}
             </ul>
+          ) : data.unavailable ? (
+            <p style={{ color: 'orange' }}>ℹ️ {data.unavailable}</p>
           ) : data.error ? (
             <p style={{ color: 'red' }}>❌ Error: {data.error}</p>
           ) : (
@@ -57,6 +59,8 @@ function ResultForm({ results }) {
                 </li>
               ))}
             </ul>
+          ) : data.unavailable ? (
+            <p style={{ color: 'orange' }}>ℹ️ {data.unavailable}</p>
           ) : data.error ? (
             <p style={{ color: 'red' }}>❌ Error: {data.error}</p>
           ) : (
@@ -79,7 +83,9 @@ function ResultForm({ results }) {
 
           <h3>🗺️ Mobile Circle</h3>
           {data.circle ? (
-            data.circle.error ? (
+            data.circle.unavailable ? (
+              <p style={{ color: 'orange' }}>ℹ️ {data.circle.unavailable}</p>
+            ) : data.circle.error ? (
               <p style={{ color: 'red' }}>❌ Error: {data.circle.error}</p>
             ) : (
               <p>

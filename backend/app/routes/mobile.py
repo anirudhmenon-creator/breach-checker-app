@@ -1,5 +1,6 @@
 import subprocess, os, re, shutil, requests
-from fastapi import APIRouter, Query
+from fastapi import APIRouter
+from pydantic import BaseModel
 import phonenumbers
 from phonenumbers import geocoder, carrier
 
@@ -9,8 +10,14 @@ RAPIDAPI_KEY = os.getenv("RAPIDAPI_KEY", "").strip()
 RAPIDAPI_HOST = os.getenv("RAPIDAPI_HOST", "mobileinfo.p.rapidapi.com")
 RAPIDAPI_URL = f"https://{RAPIDAPI_HOST}/v1/mobile/track"
 
-@router.get("/mobile")
-def check_mobile(value: str = Query(...)):
+
+class CheckRequest(BaseModel):
+    value: str
+
+
+@router.post("/mobile")
+def check_mobile(payload: CheckRequest):
+    value = payload.value.strip()
     # Normalize for breach search and circle lookup
     normalized = re.sub(r"\D", "", value)
 
@@ -21,9 +28,10 @@ def check_mobile(value: str = Query(...)):
     bash_path = shutil.which("bash") or r"C:\Program Files\Git\bin\bash.exe"
     breaches = []
     breach_error = None
+    breach_unavailable = None
 
     if not os.path.isfile(script_path):
-        breach_error = "Local BreachCompilation dataset is not configured."
+        breach_unavailable = "Mobile breach lookup is unavailable in this public demo because the local BreachCompilation dataset is excluded for privacy and security."
     else:
         try:
             result = subprocess.run(
@@ -58,16 +66,18 @@ def check_mobile(value: str = Query(...)):
     circle_info = {}
     rapidapi_key = os.getenv("RAPIDAPI_KEY", RAPIDAPI_KEY).strip()
     if not rapidapi_key:
-        circle_info = {"error": "RAPIDAPI_KEY environment variable is not configured."}
+        circle_info = {
+            "unavailable": "Indian telecom circle lookup is unavailable in this public demo (RapidAPI key not configured)."
+        }
     else:
         try:
-            payload = {"mobile": normalized[-10:]}  # Indian numbers: last 10 digits
+            api_payload = {"mobile": normalized[-10:]}  # Indian numbers: last 10 digits
             headers = {
                 "x-rapidapi-key": rapidapi_key,
                 "x-rapidapi-host": RAPIDAPI_HOST,
                 "Content-Type": "application/json"
             }
-            resp = requests.post(RAPIDAPI_URL, json=payload, headers=headers, timeout=10)
+            resp = requests.post(RAPIDAPI_URL, json=api_payload, headers=headers, timeout=10)
             if resp.status_code == 200:
                 data = resp.json()
                 circle_info = {
@@ -81,9 +91,8 @@ def check_mobile(value: str = Query(...)):
             circle_info = {"error": str(e)}
 
     return {
-        "mobile": value,
-        "normalized": normalized,
         "breaches": breaches,
+        "unavailable": breach_unavailable,
         "location": location_info,
         "circle": circle_info,
         "error": breach_error
