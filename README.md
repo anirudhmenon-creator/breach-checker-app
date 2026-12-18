@@ -1,68 +1,117 @@
- Breach Checker – Data Breach and Credential Exposure Detection System
+# Breach Checker
 
-Project Overview
+A full-stack security utility built with **FastAPI** and **React (Vite)** for checking passwords, usernames, mobile numbers, and (optionally, with a local dataset) email/mobile breach records from a single web interface.
 
-Breach Checker is a full-stack cybersecurity application designed to help users identify potential data breaches and credential exposure. The project aims to improve cybersecurity awareness and help users protect their digital identities.
+## Features
 
-Key Features
+- **Password Breach Check (`/check/password`)**: Uses the Have I Been Pwned (HIBP) Pwned Passwords API with **k-Anonymity** — only the first 5 characters of the SHA-1 hash are sent externally, so plaintext passwords never leave the backend.
+- **Username OSINT Check (`/check/username`)**: Checks profile availability across GitHub, X (Twitter), Reddit, Instagram, and LinkedIn via HTTP status heuristics.
+- **Mobile Info & Lookup (`/check/mobile`)**:
+  - Parses country and carrier information offline using `phonenumbers`.
+  - Queries telecom operator, circle, and series information for Indian mobile numbers via RapidAPI (`mobileinfo.p.rapidapi.com`) when `RAPIDAPI_KEY` is configured.
+  - Supports optional local breach lookup when a local `BreachCompilation` dataset is configured.
+- **Email Breach Lookup (`/check/email`)**: Queries an optional local `BreachCompilation/query.sh` dataset (not included in this repository).
 
-- Data breach and credential exposure checking
-- Web-based user interface
-- Integrated frontend and backend architecture
-- Automated dependency installation
-- Windows-based application launcher
-- Modular and maintainable project structure
+## Tech Stack
 
-Technologies Used
+- **Backend**: Python, FastAPI, Uvicorn, Requests, `phonenumbers`
+- **Frontend**: React 19, Vite 7
 
-Frontend
-- JavaScript
-- HTML
-- CSS
-- Vite
+## Project Structure
 
-Backend
-- Python
+```text
+breach-checker-app/
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   └── routes/
+│   │       ├── email.py
+│   │       ├── mobile.py
+│   │       ├── password.py
+│   │       └── username.py
+│   ├── .env.example
+│   └── requirements.txt
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── components/ResultForm.jsx
+│   │   └── hacker.css
+│   ├── .env.example
+│   └── package.json
+├── installer/           # Windows setup helper scripts
+├── start.bat            # Windows launcher script
+└── LICENSE
+```
 
-Development Tools
-- Node.js
-- npm
-- pip
-- Git and GitHub
-- Windows Batch Scripting
+## Local Setup
 
- Project Structure
+### Prerequisites
 
-- `backend/` – Backend application and Python dependencies
-- `frontend/` – User interface and frontend configuration
-- `installer/` – Automated installation scripts
-- `start.bat` – Application launcher
-- `requirements.txt` – Python dependency list inside the backend folder
+- **Python 3.10+**
+- **Node.js 18+ and npm**
+- *(Optional, for local email/mobile dataset queries)* **Git Bash** (Windows) or `bash` (Linux/macOS)
 
-Installation and Setup
+### 1. Backend Setup
 
-Prerequisites
+```bash
+cd backend
+python -m venv venv
 
-- Python
-- Node.js
-- npm
+# Windows (Command Prompt)
+venv\Scripts\activate.bat
 
-Steps
+# Windows (PowerShell)
+.\venv\Scripts\Activate.ps1
 
-1. Download or clone the repository.
-2. Open the installer folder.
-3. Run `check_prereqs.bat`.
-4. Run `install_backend.bat`.
-5. Run `install_frontend.bat`.
-6. Return to the main project folder and run `start.bat`.
+# Linux / macOS
+source venv/bin/activate
 
-Project Objectives
+pip install -r requirements.txt
+```
 
-- Improve awareness of data breaches and digital security.
-- Help users identify potential credential exposure.
-- Provide an accessible cybersecurity application.
-- Demonstrate full-stack application development and cybersecurity concepts.
+Set your optional RapidAPI key in the environment before starting the backend (see `backend/.env.example`):
 
-Disclaimer
+```bash
+# Windows (PowerShell)
+$env:RAPIDAPI_KEY="your_rapidapi_key_here"
 
-This project is intended for educational purposes and authorized cybersecurity awareness activities only.
+# Linux / macOS
+export RAPIDAPI_KEY="your_rapidapi_key_here"
+```
+
+Start the API server:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+The backend runs at `http://localhost:8000` (health check at `GET /`).
+
+### 2. Frontend Setup
+
+In a separate terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend runs at `http://localhost:5173`. To point the frontend at a different backend URL, set `VITE_API_BASE` (see `frontend/.env.example`).
+
+### Windows Helper Scripts
+
+On Windows, you can also use the helper batch scripts in `installer/` (`check_prereqs.bat`, `install_backend.bat`, `install_frontend.bat`) and launch both servers with `start.bat`.
+
+## Functionality & Limitations
+
+- **No Sensitive Breach Dataset Included**: The `BreachCompilation` dataset is intentionally excluded from this repository for security, privacy, and legal reasons. Without a local dataset placed at `backend/app/data/BreachCompilation/query.sh` (ignored by Git), `/check/email` and the local breach portion of `/check/mobile` return a clean notice that the local dataset is not configured.
+- **RapidAPI Key Required for Mobile Circle Lookup**: Indian telecom circle/operator lookup requires setting the `RAPIDAPI_KEY` environment variable for `mobileinfo.p.rapidapi.com`. Without it, `phonenumbers` country and carrier lookup still functions normally.
+- **Username OSINT Heuristics**: Profile checks rely on direct HTTP `GET` status codes; some platforms (such as Instagram, LinkedIn, or X) may rate-limit or return non-200/404 status codes depending on network/bot-protection rules.
+- **CORS**: `backend/app/main.py` currently allows all origins (`*`) for local development; tighten `allow_origins` before deploying to production.
+
+## Attribution & License
+
+- Original project and contributions by **MIDHUN M** ([Midhun-M-git/breach-checker-app](https://github.com/Midhun-M-git/breach-checker-app)).
+- Licensed under the **MIT License** — see [LICENSE](LICENSE) for full copyright and license terms.
